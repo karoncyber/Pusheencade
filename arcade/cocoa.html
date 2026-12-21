@@ -9,8 +9,8 @@ button,a{padding:.75rem 1.2rem;border:0;border-radius:999px;background:#ffc98b;c
 const x=document.getElementById('c').getContext('2d'),m=document.getElementById('m');
 const I={kakao:['Kakaó','#7b4a2e'],tejszin:['Tejszín','#fff6e8'],mályva:['Pillecukor','#ffb8cf'],fahej:['Fahéj','#c4702f']};
 let order,cup,served=0,wait=0,t=0;
-const L={slow:['Hahó, itt vagyok! 👋','Ráérünk, csak fázik a csőröm ❄️','Elaludtál? 😴','Turbékolok, amíg várok 🎶','A kakaó nem csinálja meg magát 🙃','Morzsa nincs véletlenül? 🍪'],
-poke:['Hé, ez csikiz! 🤭','Tetszik a sapim? 🎅','Kurrr! 🐦','Ne bökdöss, cicafőnök! 😤'],oops:['Ööö, nem ezt kértem 😅','Majdnem! 🙈'],yay:['Ez isteni! 😍','Öt csillag! ⭐','Holnap is jövök 💛']};
+const L={slow:['Gyoooo ⏳','Hahó, itt vagyok! 👋','Ráérünk, csak fázik a csőröm ❄️','Elaludtál? 😴','Turbékolok, amíg várok 🎶','A kakaó nem csinálja meg magát 🙃','Morzsa nincs véletlenül? 🍪'],
+poke:['Gatyaa 😂','Hé, ez csikiz! 🤭','Tetszik a sapim? 🎅','Kurrr! 🐦','Ne bökdöss, cicafőnök! 😤'],oops:['Aa halooo, nem ezt kértem! 😤','Gatyaa 🤦','Ööö, nem ezt kértem 😅','Majdnem! 😬'],yay:['Ez isteni! 😍','Öt csillag! ⭐','Holnap is jövök 💛']};
 let say='',until=0,idle=performance.now();
 function talk(k){const a=L[k].filter(v=>v!==say);say=a[Math.random()*a.length|0];until=performance.now()+3000;idle=performance.now()}
 function next(){idle=performance.now();const e=['tejszin','mályva','fahej'].sort(()=>Math.random()-.5);order=['kakao',...e.slice(0,1+(Math.random()*3|0))];cup=[];m.textContent='A galamb ezt kéri: '+order.map(k=>I[k][0]).join(', ')}
@@ -38,4 +38,5 @@ x.fillStyle='#fff1e0';x.font='bold 22px system-ui';x.textAlign='left';x.fillText
 x.canvas.addEventListener('pointerdown',e=>{const r=x.canvas.getBoundingClientRect(),a=(e.clientX-r.left)*600/r.width,b=(e.clientY-r.top)*420/r.height;if(a>400&&b>140&&b<320)talk('poke')});
 next();requestAnimationFrame(draw);
 </script></body></html>
+ 
 
