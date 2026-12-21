@@ -1,0 +1,57 @@
+<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Szerencsekerék</title><style>
+*{margin:0;box-sizing:border-box}body{min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:.9rem;padding:1rem;background:#171a3a;color:#fff;font-family:system-ui,sans-serif;text-align:center}
+h1{color:#ff8fb0}canvas{width:min(100%,420px);aspect-ratio:1}
+form{display:flex;gap:.5rem;width:min(100%,420px)}input{flex:1;min-width:0;padding:.7rem 1rem;border-radius:999px;border:0;font-size:1rem}
+button,a{padding:.7rem 1.3rem;border:0;border-radius:999px;background:#ff8fb0;color:#2a1020;font:700 1rem system-ui;text-decoration:none;cursor:pointer}button:disabled{opacity:.5}
+ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem}li button{background:#343a70;color:#fff}#r{font-size:1.5rem;min-height:1.6em}</style></head><body>
+<h1>Szerencsekerék</h1><canvas id="c" width="600" height="600" aria-label="Kerék"></canvas><p id="r" aria-live="polite"></p>
+<button id="go">Pörgesd meg!</button>
+<form id="f"><input id="i" maxlength="30" placeholder="Írj be valamit…" aria-label="Új elem"><button id="add">Hozzáad</button></form>
+<ul id="l"></ul><a href="index.html">Vissza a játékokhoz</a>
+<script>
+const $=id=>document.getElementById(id),x=$('c').getContext('2d'),C=['#ff6b8b','#ffc247','#3fbf8f','#7aa7ff','#c58cff'];
+let items=[],angle=0,busy=false;
+try{const v=JSON.parse(localStorage.getItem('wheel'));if(Array.isArray(v))items=v}catch(e){}
+function draw(){const n=items.length,a=2*Math.PI/(n||1);x.clearRect(0,0,600,600);x.save();x.translate(300,300);x.rotate(angle);
+if(!n){x.fillStyle='#343a70';x.beginPath();x.arc(0,0,270,0,7);x.fill()}
+items.forEach((t,i)=>{x.fillStyle=C[(i==n-1&&n%5==1?2:i)%5];x.beginPath();x.moveTo(0,0);x.arc(0,0,270,i*a,(i+1)*a);x.fill();
+x.save();x.rotate((i+.5)*a);x.fillStyle='#1b1030';x.font='bold '+Math.max(13,Math.min(28,500/n))+'px system-ui';x.textAlign='right';x.textBaseline='middle';x.fillText(t,250,0,190);x.restore()});
+x.restore();x.fillStyle='#fff';x.beginPath();x.arc(300,300,26,0,7);x.fill();x.beginPath();x.moveTo(272,8);x.lineTo(328,8);x.lineTo(300,62);x.fill()}
+function list(){try{localStorage.setItem('wheel',JSON.stringify(items))}catch(e){}
+$('l').textContent='';items.forEach((t,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=t+' ✕';b.disabled=busy;b.onclick=()=>{items.splice(i,1);$('r').textContent='';list()};li.append(b);$('l').append(li)});
+$('go').disabled=busy||items.length<2;$('add').disabled=busy;draw()}
+$('f').onsubmit=e=>{e.preventDefault();const v=$('i').value.trim();if(v&&!busy){items.push(v);$('i').value='';list()}};
+$('go').onclick=()=>{busy=true;$('r').textContent='';list();const from=angle,add=12*Math.PI+Math.random()*2*Math.PI,start=performance.now();
+requestAnimationFrame(function step(now){const p=Math.max(0,Math.min(1,(now-start)/4000));angle=from+add*(1-(1-p)**3);draw();
+if(p<1)return requestAnimationFrame(step);
+const T=2*Math.PI,at=((-Math.PI/2-angle)%T+T)%T;busy=false;list();$('r').textContent='🎉 '+items[Math.floor(at/(T/items.length))]})};
+list();
+</script></body></html><!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Szerencsekerék</title><style>
+*{margin:0;box-sizing:border-box}body{min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:.9rem;padding:1rem;background:#171a3a;color:#fff;font-family:system-ui,sans-serif;text-align:center}
+h1{color:#ff8fb0}canvas{width:min(100%,420px);aspect-ratio:1}
+form{display:flex;gap:.5rem;width:min(100%,420px)}input{flex:1;min-width:0;padding:.7rem 1rem;border-radius:999px;border:0;font-size:1rem}
+button,a{padding:.7rem 1.3rem;border:0;border-radius:999px;background:#ff8fb0;color:#2a1020;font:700 1rem system-ui;text-decoration:none;cursor:pointer}button:disabled{opacity:.5}
+ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem}li button{background:#343a70;color:#fff}#r{font-size:1.5rem;min-height:1.6em}</style></head><body>
+<h1>Szerencsekerék</h1><canvas id="c" width="600" height="600" aria-label="Kerék"></canvas><p id="r" aria-live="polite"></p>
+<button id="go">Pörgesd meg!</button>
+<form id="f"><input id="i" maxlength="30" placeholder="Írj be valamit…" aria-label="Új elem"><button id="add">Hozzáad</button></form>
+<ul id="l"></ul><a href="index.html">Vissza a játékokhoz</a>
+<script>
+const $=id=>document.getElementById(id),x=$('c').getContext('2d'),C=['#ff6b8b','#ffc247','#3fbf8f','#7aa7ff','#c58cff'];
+let items=[],angle=0,busy=false;
+try{const v=JSON.parse(localStorage.getItem('wheel'));if(Array.isArray(v))items=v}catch(e){}
+function draw(){const n=items.length,a=2*Math.PI/(n||1);x.clearRect(0,0,600,600);x.save();x.translate(300,300);x.rotate(angle);
+if(!n){x.fillStyle='#343a70';x.beginPath();x.arc(0,0,270,0,7);x.fill()}
+items.forEach((t,i)=>{x.fillStyle=C[(i==n-1&&n%5==1?2:i)%5];x.beginPath();x.moveTo(0,0);x.arc(0,0,270,i*a,(i+1)*a);x.fill();
+x.save();x.rotate((i+.5)*a);x.fillStyle='#1b1030';x.font='bold '+Math.max(13,Math.min(28,500/n))+'px system-ui';x.textAlign='right';x.textBaseline='middle';x.fillText(t,250,0,190);x.restore()});
+x.restore();x.fillStyle='#fff';x.beginPath();x.arc(300,300,26,0,7);x.fill();x.beginPath();x.moveTo(272,8);x.lineTo(328,8);x.lineTo(300,62);x.fill()}
+function list(){try{localStorage.setItem('wheel',JSON.stringify(items))}catch(e){}
+$('l').textContent='';items.forEach((t,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=t+' ✕';b.disabled=busy;b.onclick=()=>{items.splice(i,1);$('r').textContent='';list()};li.append(b);$('l').append(li)});
+$('go').disabled=busy||items.length<2;$('add').disabled=busy;draw()}
+$('f').onsubmit=e=>{e.preventDefault();const v=$('i').value.trim();if(v&&!busy){items.push(v);$('i').value='';list()}};
+$('go').onclick=()=>{busy=true;$('r').textContent='';list();const from=angle,add=12*Math.PI+Math.random()*2*Math.PI,start=performance.now();
+requestAnimationFrame(function step(now){const p=Math.max(0,Math.min(1,(now-start)/4000));angle=from+add*(1-(1-p)**3);draw();
+if(p<1)return requestAnimationFrame(step);
+const T=2*Math.PI,at=((-Math.PI/2-angle)%T+T)%T;busy=false;list();$('r').textContent='🎉 '+items[Math.floor(at/(T/items.length))]})};
+list();
+</script></body></html>
