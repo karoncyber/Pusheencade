@@ -1,0 +1,45 @@
+<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Heartrun</title><style>
+*{margin:0;box-sizing:border-box}body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1rem;background:#171a3a;color:#fff;font-family:system-ui,sans-serif;text-align:center;user-select:none;-webkit-user-select:none}
+h1{color:#ff8fb0}canvas{width:100%;max-width:900px;height:min(62vh,440px);border-radius:1.5rem;border:4px solid #ff8fb0;touch-action:none}a{color:#fff;font-size:1.1rem}a{display:inline-block;padding:.8rem 1.8rem;border-radius:999px;background:#ff8fb0;color:#2a1020;font-weight:700;text-decoration:none;box-shadow:0 6px 0 rgb(0 0 0/.3)}a:active{transform:translateY(4px);box-shadow:0 2px 0 rgb(0 0 0/.3)}a:focus-visible{outline:3px solid #fff;outline-offset:3px}</style></head><body>
+<h1>Heartrun</h1><canvas id="c" aria-label="Futós játék"></canvas><p>Nyomd meg, és játssz!</p><a href="index.html">← Vissza a játékokhoz</a>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),H=400,G=330;
+let W=600,state='start',y,v,speed,obs,hearts,score,got,next,nextH,best=0,t=0,last=0,over=0;
+try{best=+localStorage.getItem('best')||0}catch(e){}
+function size(){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;W=H*r.width/r.height;x.setTransform(c.height/H,0,0,c.height/H,0,0)}
+addEventListener('resize',size);
+function reset(){y=0;v=0;speed=240;obs=[];hearts=[];score=0;got=0;next=1;nextH=1.6}
+function press(){if(state=='run'){if(!y)v=700}else if(performance.now()-over>600){reset();state='run'}}
+c.addEventListener('pointerdown',e=>{e.preventDefault();press()});
+addEventListener('keydown',e=>{if(e.code=='Space'||e.code=='ArrowUp'){e.preventDefault();if(!e.repeat)press()}});
+function heart(px,py,s,col){x.fillStyle=col;x.beginPath();x.moveTo(px,py+s);x.bezierCurveTo(px-s*2,py-s*.3,px-s*.7,py-s*1.5,px,py-s*.4);x.bezierCurveTo(px+s*.7,py-s*1.5,px+s*2,py-s*.3,px,py+s);x.fill()}
+const walk=new Image(),jump=new Image();walk.src='walk.png';jump.src='jump.png';
+function hero(px,fy){const im=y?jump:walk,h=y?92:76,bob=state=='run'&&!y?Math.abs(Math.sin(t*12))*4:0;
+if(im.naturalWidth){const w=Math.min(h*im.naturalWidth/im.naturalHeight,110);x.drawImage(im,px-w/2,fy-h-bob,w,h);return}
+x.strokeStyle='#fff';x.lineWidth=3;x.setLineDash([7,6]);x.strokeRect(px-28,fy-h-bob,56,h);x.setLineDash([])}
+function box(col,a,b,w,h){x.fillStyle=col;x.fillRect(a,b,w,h)}
+function item(o){const a=o.x;
+if(o.k==0){box('#d63a5a',a,G-38,40,38);box('#ffd166',a+17,G-38,7,38);box('#ffd166',a,G-24,40,6);heart(a+20,G-44,8,'#ffd166')}
+else if(o.k==1){x.lineCap='round';for(const[col,d]of[['#fff',[]],['#e63950',[9,9]]]){x.strokeStyle=col;x.setLineDash(d);x.lineWidth=11;x.beginPath();x.moveTo(a+28,G-5);x.lineTo(a+28,G-42);x.arc(a+17,G-42,11,0,Math.PI,true);x.stroke()}x.setLineDash([])}
+else{box('#7a4a2b',a+15,G-10,10,10);x.fillStyle='#2f9e6e';for(const[b,w]of[[10,20],[24,15],[37,11]]){x.beginPath();x.moveTo(a+20-w,G-b);x.lineTo(a+20+w,G-b);x.lineTo(a+20,G-b-22);x.fill()}heart(a+20,G-60,6,'#ff8fb0')}}
+function text(s,py,size){x.fillStyle='#fff';x.textAlign='center';x.font='bold '+size+'px system-ui';x.fillText(s,W/2,py,W-20)}
+function loop(now){const dt=Math.min((now-last)/1000||0,.033);last=now;
+if(state=='run'){t+=dt;speed+=5*dt;score+=10*dt;
+v-=1900*dt;y=Math.max(0,y+v*dt);if(!y)v=0;
+if((next-=dt)<0){obs.push({x:W,k:Math.random()*3|0});next=1.2+Math.random()*.9}
+if((nextH-=dt)<0){hearts.push({x:W,y:G-100-Math.random()*40});nextH=1.5+Math.random()*1.5}
+for(const o of obs){o.x-=speed*dt;if(o.x<112&&o.x+40>62&&y<38){state='end';over=now;best=Math.max(best,score|0);try{localStorage.setItem('best',best)}catch(e){}}}
+for(const h of hearts){h.x-=speed*dt;if(Math.abs(h.x-90)<40&&Math.abs(h.y-(G-40-y))<50){h.x=-99;got++}}
+obs=obs.filter(o=>o.x>-50);hearts=hearts.filter(h=>h.x>-30)}
+const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#232a63');g.addColorStop(1,'#8a4f86');box(g,0,0,W,H);
+for(let i=0;i<40;i++){box('#fff',((i*137-t*(20+i%3*15))%W+W)%W,(i*71+t*(25+i%4*8))%G,3,3)}
+for(let i=0;i<W/90+2;i++)heart(((i*90-t*40)%(W+180)+W+180)%(W+180)-90,42+(i%2)*14,7,i%2?'#ff8fb0':'#ffd166');
+box('#f4f7ff',0,G,W,H-G);for(let i=0;i<W/60+1;i++)box('#cfd8f5',((i*60-t*speed)%(W+60)+W+60)%(W+60)-30,G+18+(i%3)*14,18,4);
+obs.forEach(item);hearts.forEach(h=>heart(h.x,h.y,13,'#ff4f7b'));
+hero(90,G-y);
+x.textAlign='left';x.fillStyle='#fff';x.font='bold 20px system-ui';x.fillText('Pont: '+(score|0)+'   ♥ '+got+'   Rekord: '+best,14,24);
+if(state=='start'){text('Nyomd meg, és játssz!',150,28)}
+if(state=='end'){text('Aaaa nee🤪',140,40);text('Még egy kör? Nyomd meg!',180,22)}
+requestAnimationFrame(loop)}
+size();reset();requestAnimationFrame(loop);
+</script></body></html>

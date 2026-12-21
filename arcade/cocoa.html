@@ -1,0 +1,32 @@
+<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Kakaózó</title><style>
+*{margin:0;box-sizing:border-box}body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9rem;padding:1rem;background:#2b1b1e;color:#fff1e0;font-family:system-ui,sans-serif;text-align:center}
+h1{color:#ffc98b}canvas{width:min(100%,480px);border:4px solid #c98a5a;border-radius:1.5rem}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}
+button,a{padding:.75rem 1.2rem;border:0;border-radius:999px;background:#ffc98b;color:#2b1b1e;font:700 1rem system-ui;text-decoration:none;box-shadow:0 5px 0 rgb(0 0 0/.35)}button:active{transform:translateY(3px)}
+#m{min-height:1.4em}</style></head><body>
+<h1>Kakaózó</h1><canvas id="c" width="600" height="420" aria-label="Kávézó"></canvas><p id="m" aria-live="polite"></p><div class="row" id="b"></div><a href="index.html">Vissza a játékokhoz</a>
+<script>
+const x=document.getElementById('c').getContext('2d'),m=document.getElementById('m');
+const I={kakao:['Kakaó','#7b4a2e'],tejszin:['Tejszín','#fff6e8'],mályva:['Pillecukor','#ffb8cf'],fahej:['Fahéj','#c4702f']};
+let order,cup,served=0,wait=0,t=0;
+function next(){const e=['tejszin','mályva','fahej'].sort(()=>Math.random()-.5);order=['kakao',...e.slice(0,1+(Math.random()*3|0))];cup=[];m.textContent='A galamb ezt kéri: '+order.map(k=>I[k][0]).join(', ')}
+for(const k in I){const b=document.createElement('button');b.textContent=I[k][0];b.onclick=()=>{if(wait)return;
+if(order[cup.length]!==k){m.textContent='Hoppá, most ez jön: '+I[order[cup.length]][0];return}
+cup.push(k);if(cup.length==order.length){served++;wait=1;m.textContent='Mmm, köszi! 💛';setTimeout(()=>{wait=0;next()},1800)}};document.getElementById('b').append(b)}
+function el(a,b,w,h,c){x.fillStyle=c;x.beginPath();x.ellipse(a,b,w,h,0,0,7);x.fill()}
+function box(a,b,w,h,c){x.fillStyle=c;x.fillRect(a,b,w,h)}
+function tri(c,...p){x.fillStyle=c;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[2],p[3]);x.lineTo(p[4],p[5]);x.fill()}
+function draw(now){t=now/1000;box(0,0,600,420,'#5a3a3f');
+box(215,30,170,150,'#c98a5a');box(225,40,150,130,'#1f2a52');for(let i=0;i<18;i++)el(228+i*47%144,42+(i*31+t*18)%125,2.5,2.5,'#fff');
+for(let i=0;i<12;i++){x.globalAlpha=.6+.4*Math.sin(t*1.5+i);el(25+i*50,14+(i%2)*8,7,9,['#ff6b7d','#ffd27a','#7fd6a8'][i%3])}x.globalAlpha=1;
+const s=Math.sin(t*1.2)*8;x.strokeStyle='#141018';x.lineWidth=16;x.lineCap='round';x.beginPath();x.moveTo(175,285);x.quadraticCurveTo(245,270,225+s,205);x.stroke();
+el(130,265,58,70,'#141018');el(130,185,50,44,'#141018');tri('#141018',85,170,90,115,125,148);tri('#141018',175,170,170,115,135,148);
+const blink=t%5<.15?1:9;el(112,182,8,blink,'#ffd84d');el(148,182,8,blink,'#ffd84d');if(blink>1){el(112,182,2.5,7,'#111');el(148,182,2.5,7,'#111')}el(130,201,5,4,'#ff8fa8');box(92,222,76,12,'#e9b44c');
+const by=Math.sin(t*2)*3;el(470,265+by,52,58,'#b9c0cc');el(455,270+by,24,38,'#8a93a5');el(468,190+by,32,32,'#b9c0cc');el(468,222+by,26,12,'#5fb59a');el(456,185+by,5,5,'#222');tri('#ffb347',440,192+by,414,204+by,442,208+by);box(438,150+by,60,14,'#e63950');el(468,144+by,12,12,'#fff');
+box(0,310,600,110,'#a86b45');box(0,310,600,12,'#c98a5a');
+x.strokeStyle='#f4ead8';x.lineWidth=12;x.beginPath();x.arc(348,345,22,-1.4,1.4);x.stroke();box(252,305,96,80,'#f4ead8');
+cup.forEach((k,i)=>box(262,370-i*17,76,17,I[k][1]));el(300,305,48,9,'#d8c9b0');
+x.strokeStyle='#fff6';x.lineWidth=4;if(cup.length)for(const d of[-18,10]){x.beginPath();for(let i=0;i<6;i++)x.lineTo(300+d+Math.sin(t*2+i)*6,292-i*10);x.stroke()}
+x.fillStyle='#fff1e0';x.font='bold 22px system-ui';x.textAlign='left';x.fillText('☕ '+served,18,55);requestAnimationFrame(draw)}
+next();requestAnimationFrame(draw);
+</script></body></html>

@@ -1,0 +1,52 @@
+<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Vodkavadász</title><style>
+*{margin:0;box-sizing:border-box}body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;padding:1rem;background:#171a3a;color:#fff;font-family:system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+h1{color:#ff8fb0}canvas{width:min(100%,56vh,480px);aspect-ratio:3/4;border:4px solid #ff8fb0;border-radius:1.5rem;touch-action:none}
+a{padding:.8rem 1.8rem;border-radius:999px;background:#ff8fb0;color:#2a1020;font-weight:700;text-decoration:none;box-shadow:0 6px 0 rgb(0 0 0/.3)}</style></head><body>
+<h1>Vodkavadász</h1><canvas id="c" width="600" height="800" aria-label="Gyűjtős játék"></canvas><a href="index.html">Vissza a játékokhoz</a>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),J={x:300,y:680};
+let state='start',cat,bot,score,time,jx=0,jy=0,id=null,keys={},last=0,end=0;
+const rnd=(a,b)=>a+Math.random()*(b-a),spot=()=>({x:rnd(50,550),y:rnd(90,530)});
+function reset(){cat={x:300,y:350,a:0,step:0};bot=[spot(),spot(),spot()];score=0;time=30;jx=jy=0}
+let pg={x:-60,y:120,t:0,d:1};
+function start(){if(state!='run'&&performance.now()-end>700){reset();pg={x:-60,y:120,t:0,d:1};state='run'}}
+function stick(e){const r=c.getBoundingClientRect(),dx=(e.clientX-r.left)*600/r.width-J.x,dy=(e.clientY-r.top)*800/r.height-J.y,m=Math.max(70,Math.hypot(dx,dy));jx=dx/m;jy=dy/m}
+c.addEventListener('pointerdown',e=>{e.preventDefault();start();id=e.pointerId;c.setPointerCapture(id);stick(e)});
+c.addEventListener('pointermove',e=>{if(e.pointerId===id)stick(e)});
+for(const n of['pointerup','pointercancel'])c.addEventListener(n,()=>{id=null;jx=jy=0});
+addEventListener('keydown',e=>{if(e.code.startsWith('Arrow')||e.code=='Space'){e.preventDefault();keys[e.code]=1;start()}});
+addEventListener('keyup',e=>delete keys[e.code]);
+function dot(a,b,r,col){x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,7);x.fill()}
+function oval(a,b,w,h,col){x.fillStyle=col;x.beginPath();x.ellipse(a,b,w,h,0,0,7);x.fill()}
+function drawCat(){x.save();x.translate(cat.x,cat.y);x.rotate(cat.a);const s=Math.sin(cat.step)*7;
+x.strokeStyle='#8d99ae';x.lineWidth=11;x.lineCap='round';x.beginPath();x.moveTo(0,30);x.quadraticCurveTo(s*4,58,s*2,72);x.stroke();
+for(const[a,b]of[[-20,-12+s],[20,-12-s],[-20,22-s],[20,22+s]])oval(a,b,8,11,'#e9edf5');
+oval(0,5,21,32,'#8d99ae');
+x.fillStyle='#8d99ae';for(const d of[-1,1]){x.beginPath();x.moveTo(d*22,-30);x.lineTo(d*20,-56);x.lineTo(d*4,-44);x.fill()}
+dot(0,-28,22,'#8d99ae');box(-18,-12,36,8,'#e63950');
+for(const d of[-9,9]){dot(d,-34,6,'#9be564');dot(d,-35,2.5,'#111')}dot(0,-45,3,'#ff8fb0');x.restore()}
+function pigeon(){x.save();x.translate(pg.x,pg.y);x.scale(pg.d,1);const f=Math.sin(pg.t*14)*14;
+oval(0,0,27,18,'#b9c0cc');x.fillStyle='#8a93a5';x.beginPath();x.moveTo(-18,-4);x.lineTo(-44,6);x.lineTo(-18,8);x.fill();
+oval(-4,-4-f/2,15,8+Math.abs(f)/2,'#6f7890');oval(17,-14,8,10,'#5fb59a');dot(22,-23,11,'#b9c0cc');dot(25,-25,3,'#ff7a3d');dot(26,-25,1.5,'#111');
+x.fillStyle='#ffb347';x.beginPath();x.moveTo(31,-26);x.lineTo(44,-21);x.lineTo(31,-19);x.fill();x.restore()}
+function box(a,b,w,h,col){x.fillStyle=col;x.fillRect(a,b,w,h)}
+function bottle(o){box(o.x-13,o.y-14,26,40,'#cfefff');box(o.x-6,o.y-30,12,18,'#cfefff');box(o.x-7,o.y-36,14,7,'#e63950');box(o.x-13,o.y-2,26,18,'#e63950');x.fillStyle='#fff';x.font='bold 9px system-ui';x.textAlign='center';x.fillText('VODKA',o.x,o.y+10)}
+function text(s,b,size){x.fillStyle='#fff';x.textAlign='center';x.font='bold '+size+'px system-ui';x.fillText(s,300,b,560)}
+function loop(now){const dt=Math.min((now-last)/1000||0,.033);last=now;
+if(state=='run'){time-=dt;let dx=jx+!!keys.ArrowRight-!!keys.ArrowLeft,dy=jy+!!keys.ArrowDown-!!keys.ArrowUp;
+const m=Math.hypot(dx,dy);if(m>.1){const k=Math.min(m,1)/m;cat.x+=dx*k*300*dt;cat.y+=dy*k*300*dt;cat.a=Math.atan2(dx,-dy);cat.step+=dt*16}
+cat.x=Math.max(35,Math.min(565,cat.x));cat.y=Math.max(80,Math.min(560,cat.y));
+bot.forEach((b,i)=>{if(Math.hypot(b.x-cat.x,b.y-cat.y)<48){score++;bot[i]=spot()}});
+pg.t+=dt;const g=bot[0],px=g.x-pg.x,py=g.y-pg.y,l=Math.hypot(px,py)||1;pg.x+=px/l*110*dt;pg.y+=py/l*110*dt;pg.d=px<0?-1:1;
+if(l<20)bot[0]=spot();
+if(Math.hypot(pg.x-cat.x,pg.y-cat.y)<55){pg.x=cat.x<300?660:-60;pg.y=rnd(90,530)}
+if(time<=0){state='end';end=now;time=0}}
+box(0,0,600,800,'#2b3161');for(let i=0;i<70;i++)dot(i*137%600,i*89%580,2+i%2,'#fff8');box(0,590,600,210,'#1f2348');
+bot.forEach(bottle);drawCat();pigeon();
+dot(J.x,J.y,70,'#fff3');dot(J.x+jx*45,J.y+jy*45,34,'#ff8fb0');
+text('Vodka: '+score+'   Idő: '+Math.ceil(time),44,30);
+if(state=='start')text('Nyomd meg, és játssz!',240,40);
+if(state=='end'){text(score>=20?'Sikeresen bebasztál! 🤪':'Lejárt az idő! 🤪',220,44);text(score+' üveg',275,32);text('Még egy kör? Nyomd meg!',325,28)}
+requestAnimationFrame(loop)}
+reset();requestAnimationFrame(loop);
+</script></body></html>
