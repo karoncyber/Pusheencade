@@ -9,10 +9,15 @@ button,a{padding:.75rem 1.2rem;border:0;border-radius:999px;background:#ffc98b;c
 const x=document.getElementById('c').getContext('2d'),m=document.getElementById('m');
 const I={kakao:['Kakaó','#7b4a2e'],tejszin:['Tejszín','#fff6e8'],mályva:['Pillecukor','#ffb8cf'],fahej:['Fahéj','#c4702f']};
 let order,cup,served=0,wait=0,t=0;
-function next(){const e=['tejszin','mályva','fahej'].sort(()=>Math.random()-.5);order=['kakao',...e.slice(0,1+(Math.random()*3|0))];cup=[];m.textContent='A galamb ezt kéri: '+order.map(k=>I[k][0]).join(', ')}
+const L={slow:['Hahó, itt vagyok! 👋','Ráérünk, csak fázik a csőröm ❄️','Elaludtál? 😴','Turbékolok, amíg várok 🎶','A kakaó nem csinálja meg magát 🙃','Morzsa nincs véletlenül? 🍪'],
+poke:['Hé, ez csikiz! 🤭','Tetszik a sapim? 🎅','Kurrr! 🐦','Ne bökdöss, cicafőnök! 😤'],oops:['Ööö, nem ezt kértem 😅','Majdnem! 🙈'],yay:['Ez isteni! 😍','Öt csillag! ⭐','Holnap is jövök 💛']};
+let say='',until=0,idle=performance.now();
+function talk(k){const a=L[k].filter(v=>v!==say);say=a[Math.random()*a.length|0];until=performance.now()+3000;idle=performance.now()}
+function next(){idle=performance.now();const e=['tejszin','mályva','fahej'].sort(()=>Math.random()-.5);order=['kakao',...e.slice(0,1+(Math.random()*3|0))];cup=[];m.textContent='A galamb ezt kéri: '+order.map(k=>I[k][0]).join(', ')}
 for(const k in I){const b=document.createElement('button');b.textContent=I[k][0];b.onclick=()=>{if(wait)return;
-if(order[cup.length]!==k){m.textContent='Hoppá, most ez jön: '+I[order[cup.length]][0];return}
-cup.push(k);if(cup.length==order.length){served++;wait=1;m.textContent='Mmm, köszi! 💛';setTimeout(()=>{wait=0;next()},1800)}};document.getElementById('b').append(b)}
+idle=performance.now();
+if(order[cup.length]!==k){talk('oops');m.textContent='Hoppá, most ez jön: '+I[order[cup.length]][0];return}
+cup.push(k);if(cup.length==order.length){served++;wait=1;talk('yay');m.textContent='Mmm, köszi! 💛';setTimeout(()=>{wait=0;next()},1800)}};document.getElementById('b').append(b)}
 function el(a,b,w,h,c){x.fillStyle=c;x.beginPath();x.ellipse(a,b,w,h,0,0,7);x.fill()}
 function box(a,b,w,h,c){x.fillStyle=c;x.fillRect(a,b,w,h)}
 function tri(c,...p){x.fillStyle=c;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[2],p[3]);x.lineTo(p[4],p[5]);x.fill()}
@@ -27,6 +32,10 @@ box(0,310,600,110,'#a86b45');box(0,310,600,12,'#c98a5a');
 x.strokeStyle='#f4ead8';x.lineWidth=12;x.beginPath();x.arc(348,345,22,-1.4,1.4);x.stroke();box(252,305,96,80,'#f4ead8');
 cup.forEach((k,i)=>box(262,370-i*17,76,17,I[k][1]));el(300,305,48,9,'#d8c9b0');
 x.strokeStyle='#fff6';x.lineWidth=4;if(cup.length)for(const d of[-18,10]){x.beginPath();for(let i=0;i<6;i++)x.lineTo(300+d+Math.sin(t*2+i)*6,292-i*10);x.stroke()}
+if(!wait&&now-idle>5000)talk('slow');
+if(now<until){x.font='bold 20px system-ui';const w=Math.min(x.measureText(say).width+32,360),a=Math.min(470-w/2,590-w);x.fillStyle='#fff';x.beginPath();x.roundRect?x.roundRect(a,70,w,48,18):x.rect(a,70,w,48);x.fill();tri('#fff',455,116,485,116,468,138);x.fillStyle='#2b1b1e';x.textAlign='center';x.fillText(say,a+w/2,101,w-20)}
 x.fillStyle='#fff1e0';x.font='bold 22px system-ui';x.textAlign='left';x.fillText('☕ '+served,18,55);requestAnimationFrame(draw)}
+x.canvas.addEventListener('pointerdown',e=>{const r=x.canvas.getBoundingClientRect(),a=(e.clientX-r.left)*600/r.width,b=(e.clientY-r.top)*420/r.height;if(a>400&&b>140&&b<320)talk('poke')});
 next();requestAnimationFrame(draw);
 </script></body></html>
+
