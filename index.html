@@ -1,0 +1,40 @@
+<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700&display=swap" rel="stylesheet"><style>
+:root{color-scheme:light;--bg1:#ffe3ec;--bg2:#fff7f0;--card:#fff;--ink:#4a2c35;--accent:#c2305a;--on:#fff;--snow:#f3a9bf}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg1:#2a1830;--bg2:#171022;--card:#342340;--ink:#ffeaf1;--accent:#ff8fb0;--on:#2a1020;--snow:#fff}}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg2)}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;text-align:center;padding:calc(1.5rem + env(safe-area-inset-top)) 1.25rem calc(1.5rem + env(safe-area-inset-bottom));font-family:'Baloo 2',system-ui,sans-serif;color:var(--ink);background:linear-gradient(var(--bg1),var(--bg2))}
+h1{font-size:clamp(2.4rem,11vw,4.5rem);line-height:1.1;color:var(--accent)}
+p{font-size:1.2rem}
+.sticker{position:relative;width:min(80vw,340px);aspect-ratio:1}
+.sticker iframe{width:100%;height:100%;border:0;pointer-events:none}
+.credit{font-size:.8rem;color:inherit}
+.btn{display:inline-block;padding:.85rem 2rem;border-radius:999px;background:var(--accent);color:var(--on);font-size:1.25rem;font-weight:700;text-decoration:none;box-shadow:0 6px 0 rgb(0 0 0/.18)}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgb(0 0 0/.18)}
+a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.grid{display:grid;gap:1rem;width:min(100%,30rem)}
+.slot{background:var(--card);border:3px dashed var(--accent);border-radius:1.5rem;padding:2rem;font-size:1.3rem}
+.snow{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(var(--snow) 3px,transparent 4px),radial-gradient(var(--snow) 2px,transparent 3px);background-size:130px 130px,85px 85px;background-position:0 0,40px 60px;opacity:.5;animation:fall 14s linear infinite}
+@keyframes fall{to{background-position:0 1300px,40px 910px}}
+@media (prefers-reduced-motion:reduce){.snow{animation:none}}
+
+body{overflow-x:hidden;background:radial-gradient(circle at 50% 35%,var(--card),transparent 60%),linear-gradient(var(--bg1),var(--bg2))}
+.lights{position:fixed;top:env(safe-area-inset-top);left:0;right:0;display:flex;justify-content:space-around;border-top:2px solid var(--ink)}
+.lights i{width:12px;height:18px;border-radius:50%;background:#ff5d7e;box-shadow:0 0 14px currentColor;color:#ff5d7e;animation:glow 1.8s ease-in-out infinite alternate}
+.lights i:nth-child(3n+2){background:#ffc247;color:#ffc247;animation-delay:.6s}
+.lights i:nth-child(3n){background:#3fbf8f;color:#3fbf8f;animation-delay:1.2s}
+h1{text-shadow:0 4px 0 rgb(0 0 0/.12)}
+.sticker{width:min(78vw,330px);padding:1rem;background:#fff;border:6px solid var(--accent);border-radius:2.5rem;box-shadow:0 18px 40px rgb(120 20 60/.28)}
+.heart{position:fixed;bottom:-2rem;color:var(--accent);font-size:1.6rem;opacity:.55;pointer-events:none;animation:rise 9s linear infinite}
+.slot{border-style:solid;box-shadow:0 10px 24px rgb(120 20 60/.18)}
+@keyframes glow{to{opacity:.35}}
+@keyframes rise{to{transform:translateY(-115vh) rotate(25deg)}}
+@media (prefers-reduced-motion:reduce){.lights i{animation:none}.heart{display:none}}
+</style><title>Boldog karácsonyt!</title></head><body>
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="heart" aria-hidden="true" style="left:8%;animation-delay:0s">&#9829;</span><span class="heart" aria-hidden="true" style="left:28%;animation-delay:3.5s">&#9829;</span><span class="heart" aria-hidden="true" style="left:68%;animation-delay:1.5s">&#9829;</span><span class="heart" aria-hidden="true" style="left:88%;animation-delay:5s">&#9829;</span>
+<div class="snow" aria-hidden="true"></div>
+<h1>Boldog karácsonyt!</h1>
+<div class="sticker"><iframe src="https://giphy.com/embed/GHJ045TmwyOn9PVdPG" title="Pusheen szívvel"></iframe></div>
+<a class="credit" href="https://giphy.com/stickers/pet-pusheen-cat-GHJ045TmwyOn9PVdPG">Pusheen, via GIPHY</a>
+<a class="btn" href="arcade/index.html">Irány a játékterem</a>
+</body></html>
